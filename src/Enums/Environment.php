@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DigitalTunnel\JeelPay\Enums;
+
+enum Environment: string
+{
+    case Sandbox = 'sandbox';
+    case Production = 'production';
+
+    public function isLive(): bool
+    {
+        return $this === self::Production;
+    }
+}

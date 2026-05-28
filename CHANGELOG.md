@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to `digitaltunnel/jeelpay` are documented here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-05-29
+
+Initial public release. A typed, fully tested Laravel SDK for JeelPay
+(Study Now Pay Later), verified against the official docs at https://docs.jeel.co/.
+
+### Added
+- OAuth 2.1 client-credentials auth with mandatory token caching (configurable cache store)
+  and per-request memoisation.
+- Fluent **Items** and **Schooling** checkout builders with Saudi-specific validation
+  (mobile, national id, HTTPS URLs) and auto-generated idempotency keys.
+- Checkout status lookup (`PENDING` / `SUCCEEDED` / `REJECTED` / `EXPIRED`).
+- Refunds (plan withdrawals) matching `POST /v1/refund`:
+  `submit(installmentRequestId, amount, reason, referenceId?)` and `find()`.
+- Auto-registered, CSRF-exempt webhook endpoint with HMAC-SHA256 signature verification
+  and fingerprint-based idempotent de-duplication.
+- Typed events: `CheckoutPending`, `CheckoutSucceeded`, `CheckoutRejected`,
+  `CheckoutExpired`, `WebhookReceived`.
+- Readonly result DTOs (`CheckoutResult`, `CheckoutStatusResult`, `RefundResult`,
+  `WebhookPayload`) and `CheckoutStatus` / `RefundStatus` enums.
+- Optional persistence: `jeelpay_checkouts`, `jeelpay_refunds`, `jeelpay_webhook_events`
+  tables/models, each independently toggleable, with explicit `$fillable` allow-lists.
+- `JeelPayFake` test helper: stubbed auth, checkout, refund and validation responses,
+  plus a signed-webhook builder and HTTP assertions.
+- Tooling: Laravel Pint (`pint.json`), Larastan (`phpstan.neon`, level 6) and
+  `composer test|lint|lint:test|analyse|check` scripts. 60 Pest tests passing.
+
+[1.0.0]: https://github.com/digital-tunnel/jeelpay/releases/tag/v1.0.0

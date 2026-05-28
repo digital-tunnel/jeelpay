@@ -1,0 +1,92 @@
+{
+    "name": "digitaltunnel/jeelpay",
+    "description": "JeelPay (Study Now Pay Later) SDK for Laravel — Items + Schooling checkout, refunds, OAuth token caching, signed webhooks.",
+    "keywords": [
+        "laravel",
+        "jeelpay",
+        "snpl",
+        "bnpl",
+        "education",
+        "saudi",
+        "payments"
+    ],
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Digital Tunnel",
+            "email": "hey@digitaltunnel.net"
+        }
+    ],
+    "support": {
+        "email": "hey@digitaltunnel.net",
+        "issues": "https://github.com/digital-tunnel/jeelpay/issues",
+        "source": "https://github.com/digital-tunnel/jeelpay",
+        "security": "https://github.com/digital-tunnel/jeelpay/blob/main/SECURITY.md"
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/cache": "^11.0|^12.0|^13.0",
+        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "illuminate/database": "^11.0|^12.0|^13.0",
+        "illuminate/http": "^11.0|^12.0|^13.0",
+        "illuminate/routing": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.29",
+        "mockery/mockery": "^1.6",
+        "orchestra/testbench": "^9.0|^10.0",
+        "pestphp/pest": "^3.0",
+        "pestphp/pest-plugin-laravel": "^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "DigitalTunnel\\JeelPay\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DigitalTunnel\\JeelPay\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "DigitalTunnel\\JeelPay\\Providers\\JeelPayServiceProvider"
+            ],
+            "aliases": {
+                "JeelPay": "DigitalTunnel\\JeelPay\\Facades\\JeelPay"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "test:coverage": "pest --coverage",
+        "lint": "pint",
+        "lint:test": "pint --test",
+        "analyse": "phpstan analyse",
+        "check": [
+            "@lint:test",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "scripts-descriptions": {
+        "test": "Run the Pest test suite.",
+        "test:coverage": "Run the test suite with a coverage report.",
+        "lint": "Fix code style with Laravel Pint.",
+        "lint:test": "Check code style without making changes.",
+        "analyse": "Run PHPStan/Larastan static analysis.",
+        "check": "Run lint check, static analysis and tests (CI gate)."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
