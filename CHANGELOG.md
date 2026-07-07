@@ -4,6 +4,12 @@ All notable changes to `digitaltunnel/jeelpay` are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-07-08
+
+### Fixed
+- The OAuth `/oauth2/token` request is now sent as `application/x-www-form-urlencoded`
+  (per the JeelPay API contract) instead of `multipart/form-data`.
+
 ## [1.0.0] - 2026-05-29
 
 Initial public release. A typed, fully tested Laravel SDK for JeelPay

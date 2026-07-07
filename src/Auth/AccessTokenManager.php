@@ -94,13 +94,13 @@ class AccessTokenManager
 
         try {
             /** @var Response $response */
-            $response = Http::asMultipart()
+            $response = Http::asForm()
                 ->acceptJson()
                 ->timeout((int) ($this->config['http']['timeout'] ?? 30))
                 ->post($url, [
-                    ['name' => 'client_id', 'contents' => $clientId],
-                    ['name' => 'client_secret', 'contents' => $clientSecret],
-                    ['name' => 'grant_type', 'contents' => 'client_credentials'],
+                    'client_id' => $clientId,
+                    'client_secret' => $clientSecret,
+                    'grant_type' => 'client_credentials',
                 ]);
         } catch (HttpConnectionException $e) {
             throw new ConnectionException('Could not reach JeelPay auth endpoint: '.$e->getMessage(), previous: $e);
