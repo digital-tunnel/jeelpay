@@ -9,7 +9,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
-it('mints a token via a form-urlencoded request and caches it', function () {
+it('mints a token via a multipart/form-data request and caches it', function () {
     JeelPayFake::fakeAuth('jwt_abc');
 
     $token = app(AccessTokenManager::class)->token();
@@ -17,13 +17,14 @@ it('mints a token via a form-urlencoded request and caches it', function () {
     expect($token->accessToken)->toBe('jwt_abc');
     expect($token->tokenType)->toBe('Bearer');
 
+    // JeelPay requires multipart/form-data and rejects x-www-form-urlencoded —
+    // this assertion is a regression guard against the 1.0.0 auth breakage.
     Http::assertSent(function (Request $request): bool {
         return $request->url() === 'https://auth.sandbox.jeel.co/oauth2/token'
-            && $request->isForm()
             && $request->method() === 'POST'
-            && $request['client_id'] !== null
-            && $request['client_secret'] !== null
-            && $request['grant_type'] === 'client_credentials';
+            && $request->isMultipart()
+            && ! $request->isForm()
+            && str_contains($request->body(), 'client_credentials');
     });
 
     expect(Cache::store('array')->get('jeelpay.access_token'))->toMatchArray([

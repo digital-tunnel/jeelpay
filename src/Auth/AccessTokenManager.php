@@ -94,7 +94,11 @@ class AccessTokenManager
 
         try {
             /** @var Response $response */
-            $response = Http::asForm()
+            // JeelPay's OAuth endpoint is non-standard: it REQUIRES
+            // multipart/form-data and rejects application/x-www-form-urlencoded
+            // (the RFC 6749 default). Do NOT "fix" this back to asForm() — that
+            // is what broke auth in 1.0.0. See JeelPay's integration docs.
+            $response = Http::asMultipart()
                 ->acceptJson()
                 ->timeout((int) ($this->config['http']['timeout'] ?? 30))
                 ->post($url, [
