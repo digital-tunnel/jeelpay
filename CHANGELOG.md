@@ -4,7 +4,20 @@ All notable changes to `digitaltunnel/jeelpay` are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.2] - 2026-08-16
+## [1.0.3] - 2026-08-17
+
+### Fixed
+- The OAuth `/oauth2/token` request is sent as `application/x-www-form-urlencoded`
+  again. JeelPay's auth server runs Keycloak (JWT `iss: sso.jeel.co`), which
+  reads client credentials only from a urlencoded body (RFC 6749) and answers
+  `401 invalid_client` to multipart — so 1.0.2 broke authentication on every
+  call. Measured live against `auth.jeel.co` on 2026-08-17 with valid
+  production credentials: urlencoded → 200 + token, multipart → 401. JeelPay's
+  integration docs still say multipart; the server disagrees. The regression
+  test now asserts the urlencoded format. **Do not change the encoding again
+  based on docs alone — verify with a live token request first.**
+
+## [1.0.2] - 2026-08-16 — **Broken — do not use.**
 
 ### Fixed
 - **Reverted the 1.0.1 change** — the OAuth `/oauth2/token` request is sent as
@@ -12,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rejects `application/x-www-form-urlencoded`, so 1.0.1 broke authentication for
   every call. Added a regression test asserting the token request is multipart.
   Do not switch this back to `asForm()`.
+- **This diagnosis was wrong** — JeelPay's live auth server accepts urlencoded
+  and rejects multipart, so this release broke auth in production. Fixed
+  (with live-measured evidence) in 1.0.3.
 
 ## [1.0.1] - 2026-07-08
 

@@ -94,11 +94,16 @@ class AccessTokenManager
 
         try {
             /** @var Response $response */
-            // JeelPay's OAuth endpoint is non-standard: it REQUIRES
-            // multipart/form-data and rejects application/x-www-form-urlencoded
-            // (the RFC 6749 default). Do NOT "fix" this back to asForm() — that
-            // is what broke auth in 1.0.0. See JeelPay's integration docs.
-            $response = Http::asMultipart()
+            // This request MUST be application/x-www-form-urlencoded (the
+            // RFC 6749 default). JeelPay's auth runs on Keycloak
+            // (iss: sso.jeel.co), which cannot read credentials out of a
+            // multipart body and answers 401 invalid_client. Measured against
+            // auth.jeel.co on 2026-08-17: urlencoded → 200, multipart → 401 —
+            // even though JeelPay's own integration docs still say multipart.
+            // This encoding has flip-flopped twice (1.0.1, 1.0.2); do not
+            // change it again on the strength of docs alone — verify with a
+            // live token request first.
+            $response = Http::asForm()
                 ->acceptJson()
                 ->timeout((int) ($this->config['http']['timeout'] ?? 30))
                 ->post($url, [

@@ -9,7 +9,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
-it('mints a token via a multipart/form-data request and caches it', function () {
+it('mints a token via an x-www-form-urlencoded request and caches it', function () {
     JeelPayFake::fakeAuth('jwt_abc');
 
     $token = app(AccessTokenManager::class)->token();
@@ -17,13 +17,14 @@ it('mints a token via a multipart/form-data request and caches it', function () 
     expect($token->accessToken)->toBe('jwt_abc');
     expect($token->tokenType)->toBe('Bearer');
 
-    // JeelPay requires multipart/form-data and rejects x-www-form-urlencoded —
-    // this assertion is a regression guard against the 1.0.0 auth breakage.
+    // JeelPay's Keycloak auth server accepts only x-www-form-urlencoded and
+    // 401s a multipart body (verified live 2026-08-17, despite docs saying
+    // multipart) — this assertion guards against the 1.0.2 regression.
     Http::assertSent(function (Request $request): bool {
         return $request->url() === 'https://auth.sandbox.jeel.co/oauth2/token'
             && $request->method() === 'POST'
-            && $request->isMultipart()
-            && ! $request->isForm()
+            && $request->isForm()
+            && ! $request->isMultipart()
             && str_contains($request->body(), 'client_credentials');
     });
 
